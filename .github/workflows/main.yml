@@ -7,11 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip Project
+      - name: Locate and Prepare Project
         run: |
-          ZIP_FILE=$(ls -1 *.zip | head -n 1)
-          echo "Found zip: $ZIP_FILE"
-          unzip -o "$ZIP_FILE" -d folio_src
+          ZIP_FILE=$(find . -maxdepth 4 -iname "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found zip: $ZIP_FILE"
+            unzip -o "$ZIP_FILE" -d folio_src
+          else
+            GRADLE_DIR=$(dirname "$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)")
+            echo "Found Gradle dir: $GRADLE_DIR"
+            mkdir -p folio_src
+            cp -r "$GRADLE_DIR"/* folio_src/
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
